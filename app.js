@@ -1,6 +1,6 @@
-const $=s=>document.querySelector(s), modal=$('dialog'),form=$('form'),phone=WHATSAPP_NUMBER.replace(/\D/g,''),active=/^[1-9]\d{7,14}$/.test(phone);
+const $=s=>document.querySelector(s), modal=$('dialog'),form=$('form');let phone=WHATSAPP_NUMBER.replace(/\D/g,''),active=/^[1-9]\d{7,14}$/.test(phone);
 function edit(){form.hidden=false;$('#review').hidden=true;$('#status').textContent=''}
-function openQuote(name=''){edit();if(name)$('#part').value=name;modal.showModal();$('#part').focus()}
+function openQuote(name=''){if(window.catalogOnly)return;edit();if(name)$('#part').value=name;modal.showModal();$('#part').focus()}
 document.querySelectorAll('.quote').forEach(btn=>btn.onclick=()=>openQuote());
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
 $('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')};
@@ -59,7 +59,7 @@ renderPhotos();
 form.onsubmit=async e=>{
   e.preventDefault();
   if(submit.disabled)return;
-  const message=['Hi Teraby RePart, please quote for this replacement.','Part: '+$('#part').value.trim(),'Quantity: '+$('#qty').value,$('#info').value.trim(),photos.length?'Part photos: '+photos.length:''].filter(Boolean).join('\n');
+  const message=['Hi '+document.querySelector('.brand').textContent.trim()+', please quote for this item.','Part: '+$('#part').value.trim(),'Quantity: '+$('#qty').value,$('#info').value.trim(),photos.length?'Part photos: '+photos.length:''].filter(Boolean).join('\n');
   const link='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
   const note=$('#review p'), share=supportsFiles(),session=generation;
   $('#msg').value=message;form.hidden=true;review.hidden=false;modal.scrollTop=0;

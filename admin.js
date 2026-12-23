@@ -1,19 +1,19 @@
 const $=id=>document.getElementById(id);
-let items=[],base='',group='All',editing=-1,image='',conflict=false,job=0;
+let site=structuredClone(defaults),items=[],base='',group='All',editing=-1,image='',conflict=false,job=0;
 const state=$('state'),editor=$('editor');
 function render(){
   const list=$('items');list.replaceChildren();
   const q=$('search').value.trim().toLowerCase();
   const n=items.filter(p=>p.type==='Product').length;
-  $('counts').textContent=n+' products · '+(items.length-n)+' components';
+  $('counts').textContent=n+' products · '+items.filter(p=>p.type==='Component').length+' components · '+items.filter(p=>p.type==='Digital').length+' digital';
   items.forEach((p,i)=>{
-    if(group!=='All'&&group!==p.type+'s'||!(p.name+' '+p.description).toLowerCase().includes(q))return;
+    if(group!=='All'&&group!==(p.type==='Digital'?'Digital files':p.type+'s')||!(p.name+' '+p.description).toLowerCase().includes(q))return;
     const row=element('article',null,'item'),detail=element('div'),buttons=element('div',null,'actions');
     detail.append(element('strong',p.name),element('p',p.type+(p.example?' · Example':'')),element('p',p.description));
     const edit=element('button','Edit','link'),remove=element('button','Delete','link delete');
     edit.onclick=()=>openItem(i);
     remove.onclick=()=>{if(confirm('Remove '+p.name+' from this draft?'))save(items.filter((_,j)=>i!==j))};
-    buttons.append(edit,remove);row.append(photo(p),detail,element('b',priceLabel(p)),buttons);list.append(row)
+    buttons.append(edit,remove);row.append(photo(p),detail,element('b',p.delivery==="free"?"Free":priceLabel(p)),buttons);list.append(row)
   });
   if(!list.children.length)list.append(element('p',items.length?'No matching items.':'Select Add item to start your catalogue.'));
 }
@@ -31,27 +31,27 @@ async function start(reset=false){
     const live=await loadCatalog();base=await fingerprint(live);
     if(reset)localStorage.removeItem(draftKey);
     const draft=saved();
-    const pending=draft&&JSON.stringify(live)!==JSON.stringify(draft.items);
+    const pending=draft&&JSON.stringify(live)!==JSON.stringify(normalize(draft));
     if(draft&&!pending)localStorage.removeItem(draftKey);
-    items=pending?draft.items:live;
+    ({items,site}=pending?normalize(draft):live);
     conflict=pending&&draft.base!==base;
     if(conflict)base=draft.base;
-    state.textContent=conflict?'Live catalogue changed. Review your draft before replacing it.':pending?'Unpublished draft on this device':'Showing live catalogue';
+    state.textContent=conflict?'Live catalogue changed. Review your draft before replacing it.':pending?'Unpublished draft on this device':'Showing live website';
     $('preview').hidden=!pending;$('publish').disabled=!pending;$('add').disabled=false;
-    render()
+    render();setupPanels()
   }catch{state.textContent='Cannot load catalogue or browser storage. Allow site storage and refresh.'}
   $('reset').disabled=false
 }
-function save(next){
+function save(next,nextSite=site){
   try{
     validate(next);
-    localStorage.setItem(draftKey,JSON.stringify({base,items:next}))
+    localStorage.setItem(draftKey,JSON.stringify({base,items:next,site:nextSite}))
   }catch{
     const message='Could not save. Check browser storage or use smaller photos.';
-    if(editor.open)$('error').textContent=message;else state.textContent=message;
+    if(editor.open)$('error').textContent=message;else {state.textContent=message;$('notice').textContent=message}
     return false
   }
-  items=next;state.textContent=conflict?'Live catalogue changed. Review before publishing.':'Draft saved on this device';
+  site=nextSite;items=next;state.textContent=conflict?'Live catalogue changed. Review before publishing.':'Draft saved on this device';
   $('preview').hidden=false;$('publish').disabled=false;render();return true
 }
 function openItem(index){
@@ -61,7 +61,7 @@ function openItem(index){
   for(const field of ['name','type','price','description'])$(field).value=item?item[field]:field==='type'?'Product':'';
   image=item?.image||'';$('picture').hidden=!image;
   if(image)$('picture').src=image;
-  editor.showModal();$('name').focus()
+  prepareDigital(item);editor.showModal();$('name').focus()
 }
 $('add').onclick=()=>openItem(-1);
 $('cancel').onclick=()=>editor.close();
@@ -82,13 +82,18 @@ $('image').onchange=async()=>{
   }catch{if(current===job){$('error').textContent='Photo not changed. Choose a valid JPG, PNG or WebP up to 10 MB.';$('image').value=''}}
   finally{if(current===job)$('save').disabled=false}
 };
-$('entry').onsubmit=e=>{
+$('entry').onsubmit=async e=>{
   e.preventDefault();if($('save').disabled)return;
   if(!image){$('error').textContent='Please add an item photo.';return}
   const next=[...items],p={name:$('name').value.trim(),type:$('type').value,description:$('description').value.trim(),price:$('price').value,image};
+  if(p.type==='Digital'){
+    const current=job;
+    try{await attachDigital(p)}catch(err){$('error').textContent=err.message;return}
+    if(current!==job||!editor.open)return
+  }
   if(items[editing]?.example&&image===items[editing].image)p.example=true;
   if(editing<0)next.unshift(p);else next[editing]=p;
-  if(save(next)){editor.close();$('search').value='';$('tabs').firstElementChild.click()}
+  if(save(next)){editor.close();panel('Catalogue');$('search').value='';$('tabs').firstElementChild.click()}
 };
 $('search').oninput=render;
 for(const tab of $('tabs').children)tab.onclick=()=>{
@@ -101,14 +106,14 @@ $('publish').onclick=async()=>{
   $('instructions').showModal();$('download').disabled=true;$('warning').textContent='Checking for newer changes…';
   try{
     const live=await loadCatalog();
-    if(await fingerprint(live)===await fingerprint(items)){$('warning').textContent='This catalogue is already live. Refresh the dashboard.';return}
+    if(await fingerprint(live)===await fingerprint({items,site})){$('warning').textContent='This catalogue is already live. Refresh the dashboard.';return}
     $('warning').textContent=await fingerprint(live)!==base?'The live catalogue has changed. Compare it with your draft before replacing the file.':'';
     $('download').disabled=false
   }catch{$('warning').textContent='Cannot verify the live version. Check your connection and retry.'}
 };
 $('done').onclick=()=>$('instructions').close();
 $('download').onclick=()=>{
-  const link=element('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:'application/json'}));
+  const link=element('a');link.href=URL.createObjectURL(new Blob([JSON.stringify({items,site},null,2)],{type:'application/json'}));
   link.download='catalog.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 };
-start();
+

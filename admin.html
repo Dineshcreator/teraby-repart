@@ -1,22 +1,32 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catalogue dashboard · Teraby RePart</title><link rel="stylesheet" href="admin.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Website dashboard · Teraby RePart</title><link rel="stylesheet" href="admin.css?v=2"></head>
 <body><header><div class="wrap row"><a href="./" class="logo">Teraby <b>RePart</b></a><a href="./" target="_blank" rel="noopener">View live site</a></div></header>
 <main class="wrap">
-<div class="row heading"><div><small>TERABY REPART</small><h1>Catalogue dashboard</h1></div><button id="add" disabled>+ Add item</button></div>
-<p>This editor is public. Changes stay in this browser until someone with repository access publishes them on GitHub.</p>
-<section class="bar row"><div><strong id="state" role="status">Loading catalogue…</strong><p id="counts"></p></div><div class="actions"><a href="./?preview=draft#parts" id="preview" hidden target="_blank" rel="noopener">Preview draft</a><button id="publish" disabled>Publish changes</button></div></section>
-<section class="list"><div class="controls"><input type="search" id="search" placeholder="Search by name or description" aria-label="Search catalogue"><div id="tabs"><button aria-pressed="true">All</button><button aria-pressed="false">Products</button><button aria-pressed="false">Components</button></div></div><div id="items"></div></section>
-<div class="row bottom"><p>Only add public product information. Drafts are stored on this device.</p><button class="link" id="reset" disabled>Reload live catalogue</button></div>
+<div class="row heading"><div><small>TERABY REPART</small><h1>Website dashboard</h1></div><button id="add" disabled>+ Add item</button></div>
+<p>Drafts stay in this browser. Anyone can open this editor. Publishing requires GitHub write access.</p>
+<section class="bar row"><div><strong id="state" role="status">Loading catalogue…</strong><p id="counts"></p></div><div class="actions"><a href="./?preview=draft" id="preview" hidden target="_blank" rel="noopener">Preview draft</a><button id="publish" disabled>Publish changes</button></div></section>
+<nav id="panels" aria-label="Website sections"></nav>
+<form id="custom" class="list" hidden><div id="fields"></div><div class="row"><button type="submit" id="apply">Save draft</button><button type="button" class="link" id="undo">Discard unsaved edits</button></div><p id="notice" role="status"></p></form>
+<section class="list" id="inventory"><div class="controls"><input type="search" id="search" placeholder="Search by name or description" aria-label="Search catalogue"><div id="tabs"><button aria-pressed="true">All</button><button aria-pressed="false">Products</button><button aria-pressed="false">Components</button><button aria-pressed="false">Digital files</button></div></div><div id="items"></div></section>
+<div class="row bottom"><p>Only add public product information. Drafts are stored on this device.</p><button class="link" id="reset" disabled>Reload live website</button></div>
 </main>
 <dialog id="editor"><form id="entry"><div class="row"><h2 id="title">Add item</h2><button type="button" class="link" id="cancel">Cancel</button></div>
 <label>Item name<input id="name" maxlength="90" required pattern=".*\S.*" placeholder="e.g. ESP32 enclosure"></label>
-<div class="fields"><label>Category<select id="type"><option>Product</option><option>Component</option></select></label><label>Price in ₹<input type="text" inputmode="decimal" id="price" pattern="[0-9]{1,8}([.][0-9]{1,2})?" placeholder="On request"></label></div>
+<div class="fields"><label>Category<select id="type"><option>Product</option><option>Component</option><option value="Digital">Digital file</option></select></label><label>Price in ₹<input type="text" inputmode="decimal" id="price" pattern="[0-9]{1,8}([.][0-9]{1,2})?" placeholder="On request"></label></div>
+<div id="digital" hidden>
+<label>Delivery<select id="delivery"><option value="paid">Paid · Payhip</option><option value="free">Free · Public download</option></select></label>
+<div id="paid"><p>Upload your STL or ZIP to <a href="https://payhip.com/" target="_blank" rel="noopener">Payhip</a> as a digital product. Set the price there and enter the matching amount above. Only share the public product page here.</p>
+<label>Payhip product page<input id="checkout" type="url" placeholder="https://payhip.com/b/…"></label><p>Paid links are preview-only on GitHub Pages. Enable checkout in Contact &amp; sales on a commercial host.</p></div>
+<div id="free" hidden><p>Free files are public, including in Git history. Never add a paid model here.</p>
+<label>Free STL or ZIP (up to 1 MB)<input type="file" id="file" accept=".stl,.zip"></label><p id="fileLabel"></p>
+<label>Or use a public HTTPS file link<input id="fileLink" type="url" placeholder="https://…/model.stl"></label></div>
+<label>Usage licence<input id="licence" maxlength="140" placeholder="e.g. Personal use only"></label></div>
 <label>Description<textarea id="description" rows="3" maxlength="300" placeholder="Size, material, model or features"></textarea></label>
 <label>Item photo<input id="image" type="file" accept="image/jpeg,image/webp,image/png"></label><p>JPG, PNG or WebP up to 10 MB. We resize the photo here.</p><img hidden id="picture" alt="Selected item">
 <p id="error" role="alert"></p><button id="save">Save draft</button></form></dialog>
 <dialog id="instructions"><div class="row"><h2>Publish changes</h2><button class="link" id="done">Close</button></div>
-<p>Review the preview first. This replaces the complete public catalogue, including photos.</p>
-<ol><li>Download <strong>catalog.json</strong>. Keep that exact name, even if your browser adds a number.<br><button id="download">Download catalogue</button></li>
+<p>Check your preview first. Publishing replaces your public site settings and catalogue. Keep passwords and paid files out of this file.</p>
+<ol><li>Download <strong>catalog.json</strong>. Keep that exact name, even if your browser adds a number.<br><button id="download">Download website data</button></li>
 <li>Open GitHub, sign in and upload the file to <strong>main</strong>.<br><a class="action" href="https://github.com/Dineshcreator/teraby-repart/upload/main" target="_blank" rel="noopener">Open GitHub upload</a></li>
 <li>Click <strong>Commit changes</strong>. After GitHub Pages updates, refresh this dashboard to verify the live version.</li></ol>
 <p id="warning" role="status"></p></dialog>
-<script src="catalog.js"></script><script src="admin.js"></script></body></html>
+<script src="site.js?v=2"></script><script src="catalog.js?v=2"></script><script src="admin.js?v=2"></script><script src="studio.js?v=2"></script></body></html>
