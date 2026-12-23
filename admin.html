@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catalogue dashboard · Teraby RePart</title><link rel="stylesheet" href="admin.css"></head>
+<body><header><div class="wrap row"><a href="./" class="logo">Teraby <b>RePart</b></a><a href="./" target="_blank" rel="noopener">View live site</a></div></header>
+<main class="wrap">
+<div class="row heading"><div><small>TERABY REPART</small><h1>Catalogue dashboard</h1></div><button id="add" disabled>+ Add item</button></div>
+<p>This editor is public. Changes stay in this browser until someone with repository access publishes them on GitHub.</p>
+<section class="bar row"><div><strong id="state" role="status">Loading catalogue…</strong><p id="counts"></p></div><div class="actions"><a href="./?preview=draft#parts" id="preview" hidden target="_blank" rel="noopener">Preview draft</a><button id="publish" disabled>Publish changes</button></div></section>
+<section class="list"><div class="controls"><input type="search" id="search" placeholder="Search by name or description" aria-label="Search catalogue"><div id="tabs"><button aria-pressed="true">All</button><button aria-pressed="false">Products</button><button aria-pressed="false">Components</button></div></div><div id="items"></div></section>
+<div class="row bottom"><p>Only add public product information. Drafts are stored on this device.</p><button class="link" id="reset" disabled>Reload live catalogue</button></div>
+</main>
+<dialog id="editor"><form id="entry"><div class="row"><h2 id="title">Add item</h2><button type="button" class="link" id="cancel">Cancel</button></div>
+<label>Item name<input id="name" maxlength="90" required pattern=".*\S.*" placeholder="e.g. ESP32 enclosure"></label>
+<div class="fields"><label>Category<select id="type"><option>Product</option><option>Component</option></select></label><label>Price in ₹<input type="text" inputmode="decimal" id="price" pattern="[0-9]{1,8}([.][0-9]{1,2})?" placeholder="On request"></label></div>
+<label>Description<textarea id="description" rows="3" maxlength="300" placeholder="Size, material, model or features"></textarea></label>
+<label>Item photo<input id="image" type="file" accept="image/jpeg,image/webp,image/png"></label><p>JPG, PNG or WebP up to 10 MB. We resize the photo here.</p><img hidden id="picture" alt="Selected item">
+<p id="error" role="alert"></p><button id="save">Save draft</button></form></dialog>
+<dialog id="instructions"><div class="row"><h2>Publish changes</h2><button class="link" id="done">Close</button></div>
+<p>Review the preview first. This replaces the complete public catalogue, including photos.</p>
+<ol><li>Download <strong>catalog.json</strong>. Keep that exact name, even if your browser adds a number.<br><button id="download">Download catalogue</button></li>
+<li>Open GitHub, sign in and upload the file to <strong>main</strong>.<br><a class="action" href="https://github.com/Dineshcreator/teraby-repart/upload/main" target="_blank" rel="noopener">Open GitHub upload</a></li>
+<li>Click <strong>Commit changes</strong>. After GitHub Pages updates, refresh this dashboard to verify the live version.</li></ol>
+<p id="warning" role="status"></p></dialog>
+<script src="catalog.js"></script><script src="admin.js"></script></body></html>

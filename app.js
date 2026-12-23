@@ -2,10 +2,6 @@ const $=s=>document.querySelector(s), modal=$('dialog'),form=$('form'),phone=WHA
 function edit(){form.hidden=false;$('#review').hidden=true;$('#status').textContent=''}
 function openQuote(name=''){edit();if(name)$('#part').value=name;modal.showModal();$('#part').focus()}
 document.querySelectorAll('.quote').forEach(btn=>btn.onclick=()=>openQuote());
-['Control knob','Cable clip','Battery cover','Electronics enclosure'].forEach((name,i)=>{
-const btn=document.createElement('button');btn.className='card';btn.innerHTML='<img alt="" src="part'+i+'.webp"><span aria-hidden="true">+</span>'+name;
-btn.setAttribute('aria-label','Request quote for '+name);btn.onclick=()=>openQuote(name);$('#parts .grid').append(btn)
-});
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
 $('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')};
 $('#close').onclick=()=>modal.close();$('#edit').onclick=edit;
