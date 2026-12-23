@@ -1,22 +1,6 @@
 {
   "items": [
     {
-      "name": "Cable clip",
-      "type": "Component",
-      "price": "",
-      "description": "A snap-fit clip to keep cables in place.",
-      "image": "part1.webp",
-      "example": true
-    },
-    {
-      "name": "Battery cover",
-      "type": "Product",
-      "price": "",
-      "description": "A sliding cover for a remote control.",
-      "image": "part2.webp",
-      "example": true
-    },
-    {
       "name": "Electronics enclosure",
       "type": "Product",
       "price": "",
