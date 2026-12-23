@@ -6,6 +6,16 @@
 @media(max-width:760px){header{height:68px;gap:14px}header .btn{margin-left:auto;font-size:14px;padding:10px 13px}.brand{font-size:20px}.brand svg{width:30px;margin-right:5px}#menu{display:flex}nav{display:none}nav.open{display:grid;position:absolute;top:68px;left:0;z-index:5;background:white;width:100%;padding:20px 6%;box-shadow:0 15px 20px #1231}.hero .wrap,.steps,#faq{display:block}.wrap{width:89%}.copy{padding:42px 0 0}.copy p{font-size:17px}.tag{font-size:11px}h1{font-size:clamp(43px,11.7vw,65px);margin:17px 0}.actions{margin-top:22px;font-size:15px;gap:10px}.art{max-width:480px;margin:24px auto 25px}.art img{width:104%;margin-left:-2%}.old{left:8%}.new{right:6%}.grid{grid-template-columns:1fr 1fr;row-gap:24px}.card span{display:none}.card img{margin-bottom:6px;border-radius:11px}.card{font-size:15px}section{padding:42px 0}.steps article,#faq h2{margin-bottom:28px}footer{flex-wrap:wrap;gap:18px}dialog{padding:22px}}
 @media(max-width:380px){.btn{padding:12px 10px}.actions{font-size:14px}header{gap:7px}.brand{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+dialog{max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+#pick{display:flex;width:100%;align-items:center;justify-content:center;gap:9px;color:#1052cc;background:#f3f8ff;font-weight:600;padding:12px;border-radius:10px;border:1.5px dashed #7ea9f8;margin:6px 0}
+#pick:hover{background:#e6f0ff}#pick:disabled{opacity:.6;cursor:default}
+#thumbs{display:flex;gap:10px;flex-wrap:wrap}
+#thumbs div{position:relative;margin-top:10px}
+#thumbs img{width:72px;height:72px;object-fit:cover;display:block;border-radius:9px}
+#thumbs button{position:absolute;right:-5px;top:-5px;border-radius:50%;background:#132946;color:white;width:26px;height:26px;font-size:20px;line-height:1;border:2px solid white}
+#photoError{color:#ab2336}#photoError:empty{display:none}
+#direct{display:block;text-align:center;margin-top:12px;color:var(--blue);font-weight:bold}#direct[hidden]{display:none}
+dialog .small{line-height:1.4}dialog input,dialog textarea{font-size:16px;padding:8px}dialog p{margin:9px 0}
 </style></head><body>
 <header class="wrap"><a class="brand" href="#"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#125aff" d="M20 1 39 11 20 21 1 11Z"/><path fill="#083cba" d="M1 15 18 24V43L1 33Z"/><path fill="#368afa" d="M39 15 22 24V43L30 39V29L39 24Z"/></svg>Teraby&nbsp;<b>RePart</b></a><nav><a href="#parts">Parts we make</a><a href="#process">How it works</a><a href="#faq">FAQs</a></nav><button class="btn quote">Get a quote</button><button id="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
 <main><div class="hero"><div class="wrap"><div class="copy"><div class="tag">Custom 3D printing</div><h1>Broken part?<br><b>Get it remade.</b></h1><p>We design and 3D print replacement plastic parts for everyday items. Send a photo of yours to get a quote.</p><div class="actions"><button class="btn quote"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Quote my part</button><a class="btn secondary" href="#process">How it works</a></div></div>
@@ -25,8 +35,13 @@
 <dialog aria-labelledby="title"><div class="row"><h2 id="title">Get a quote</h2><button id="close" aria-label="Close">×</button></div>
 <form><p>Tell us what broke and where the part fits.</p>
 <label for="part">Part name</label><input required maxlength="90" id="part" placeholder="e.g. Remote battery cover" pattern=".*\S.*">
-<label for="info">Item, model and measurements if known</label><textarea id="info" rows="3" maxlength="500" placeholder="What does the part do? Include dimensions in mm."></textarea>
+<label for="info">Item, model and measurements if known</label><textarea id="info" rows="2" maxlength="500" placeholder="What does the part do? Include dimensions in mm."></textarea>
 <label for="qty">Quantity</label><input type="number" min="1" max="9999" id="qty" value="1" required>
+<div class="row"><label for="photos">Part photos (optional)</label><span class="small" id="count" aria-live="polite"></span></div>
+<input type="file" multiple hidden id="photos" accept="image/jpeg,image/png,image/webp">
+<button id="pick" type="button" aria-describedby="limits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Add photos</button>
+<p class="small" id="limits">Up to 4 JPG, PNG or WebP photos, 5 MB each. Include a ruler for scale. Photos stay on your device until shared.</p>
+<div id="thumbs"></div><p id="photoError" class="small" role="alert"></p>
 <p class="small" id="hint"></p><button class="btn" id="submitQuote"></button></form>
-<div id="review" hidden><p>Your request is ready. No message has been sent.</p><textarea aria-label="Quote message" id="msg" rows="6" readonly></textarea><button class="btn" id="copy">Copy request</button><p class="small" role="status" id="status"></p><button class="blue" id="edit">Edit details</button></div></dialog>
-<script src="config.js"></script><script src="app.js"></script></body></html>
+<div id="review" hidden><p>Your request is ready. No message has been sent.</p><textarea aria-label="Quote message" id="msg" rows="6" readonly></textarea><button class="btn" id="copy">Copy request</button><a id="direct" target="_blank" rel="noopener noreferrer" hidden>Open Teraby chat (text only)</a><p class="small" role="status" id="status"></p><button class="blue" id="edit">Edit details</button></div></dialog>
+<script src="config.js"></script><script src="app.js?v=photos1"></script></body></html>
